@@ -6,7 +6,9 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  FileCheck2,
   FileText,
+  KeyRound,
   PlayCircle,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -88,6 +90,7 @@ export default function StudentDashboard() {
   const enrollments = dashboard?.enrollments || [];
   const lastAccessed = dashboard?.last_accessed;
   const recentAttempts = dashboard?.recent_attempts || [];
+  const activeExams = dashboard?.active_exams || [];
   const totalCompleted = enrollments.reduce((sum, e) => sum + Number(e.completed_subtopics || 0), 0);
   const totalSubs = enrollments.reduce((sum, e) => sum + Number(e.total_subtopics || 0), 0);
 
@@ -143,6 +146,61 @@ export default function StudentDashboard() {
           )}
         </div>
       </section>
+
+      {/* Active Exams Callout (if teacher opened exams for this student) */}
+      {activeExams.length > 0 && (
+        <section className="rounded-2xl bg-[#FDF5EC] border border-[#EED9C0] p-5 sm:p-6 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#D96B27] text-white flex items-center justify-center shrink-0">
+                <FileCheck2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-display font-bold text-base text-[#1A2421]">
+                  Ujian Aktif Menunggu Dikerjakan ({activeExams.length})
+                </h2>
+                <p className="text-xs text-[#7A3F13]">
+                  Masuk ke Ruang Ujian saat kamu sudah siap — waktu berjalan otomatis setelah tombol mulai ditekan.
+                </p>
+              </div>
+            </div>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/ujian')}>
+              Semua Ujian
+            </Button>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            {activeExams.map((ex) => (
+              <div
+                key={ex.id}
+                className="p-4 rounded-xl bg-white border border-[#EED9C0] flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="text-[11px] font-semibold text-[#0F4C42] truncate">
+                    {ex.subject_name} · {ex.question_count} soal · {ex.time_limit_minutes} menit
+                  </div>
+                  <div className="font-display font-bold text-sm text-[#1A2421] truncate">
+                    {ex.title}
+                  </div>
+                  {ex.requires_pin && (
+                    <div className="text-[11px] text-[#B35318] inline-flex items-center gap-1 font-medium">
+                      <KeyRound className="w-3 h-3" /> Memerlukan Kode PIN Guru
+                    </div>
+                  )}
+                </div>
+                <Button
+                  variant={ex.has_active_attempt ? 'emerald' : 'primary'}
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => navigate(`/ujian/${ex.id}`)}
+                >
+                  {ex.has_active_attempt ? 'Lanjutkan' : 'Kerjakan'}
+                </Button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Subject Grid */}
       <section id="sec-mapel" className="space-y-3.5">
@@ -337,7 +395,14 @@ export default function StudentDashboard() {
                 return (
                   <div
                     key={att.id}
-                    className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EAE3D6] flex items-center justify-between gap-3"
+                    onClick={() => {
+                      if (att.is_exam && att.activity_id) {
+                        navigate(`/ujian/${att.activity_id}?attempt=${att.id}`);
+                      }
+                    }}
+                    className={`p-3 rounded-xl bg-[#FAF7F2] border border-[#EAE3D6] flex items-center justify-between gap-3 ${
+                      att.is_exam ? 'cursor-pointer hover:border-[#0F4C42]/40 transition' : ''
+                    }`}
                   >
                     <div className="min-w-0">
                       <div className="font-semibold text-xs text-[#1A2421] truncate">
@@ -346,6 +411,7 @@ export default function StudentDashboard() {
                       <div className="text-[11px] text-[#64736E] flex items-center gap-1 mt-0.5">
                         <Clock className="w-3 h-3 shrink-0" />
                         <span className="truncate">
+                          {att.is_exam ? 'Ujian · ' : ''}
                           {att.subject_name || 'Latihan'} · Ke-{att.attempt_number}
                         </span>
                       </div>

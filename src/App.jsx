@@ -6,6 +6,9 @@ import AuthPage from '@/pages/AuthPage';
 import TeacherDashboard from '@/pages/TeacherDashboard';
 import StudentDashboard from '@/pages/StudentDashboard';
 import SubtopicLearnPage from '@/pages/SubtopicLearnPage';
+import StudentExamsPage from '@/pages/StudentExamsPage';
+import StudentExamSessionPage from '@/pages/StudentExamSessionPage';
+import TeacherExamsPage from '@/pages/TeacherExamsPage';
 
 function AppRoutes() {
   const { session, me, loading } = useAuth();
@@ -37,18 +40,55 @@ function AppRoutes() {
   }
 
   return (
-    <AppShell>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            me.profile.role === 'teacher' ? <TeacherDashboard /> : <StudentDashboard />
-          }
-        />
-        <Route path="/belajar/:subtopicId" element={<SubtopicLearnPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppShell>
+    <Routes>
+      <Route
+        path="/ujian/:examId"
+        element={
+          me.profile.role === 'student' ? (
+            <StudentExamSessionPage />
+          ) : (
+            <Navigate to="/kelola-ujian" replace />
+          )
+        }
+      />
+      <Route
+        path="/*"
+        element={
+          <AppShell>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  me.profile.role === 'teacher' ? <TeacherDashboard /> : <StudentDashboard />
+                }
+              />
+              <Route path="/belajar/:subtopicId" element={<SubtopicLearnPage />} />
+              <Route
+                path="/ujian"
+                element={
+                  me.profile.role === 'student' ? (
+                    <StudentExamsPage />
+                  ) : (
+                    <Navigate to="/kelola-ujian" replace />
+                  )
+                }
+              />
+              <Route
+                path="/kelola-ujian"
+                element={
+                  me.profile.role === 'teacher' ? (
+                    <TeacherExamsPage />
+                  ) : (
+                    <Navigate to="/ujian" replace />
+                  )
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </AppShell>
+        }
+      />
+    </Routes>
   );
 }
 

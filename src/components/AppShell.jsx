@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpen,
   ClipboardList,
+  FileCheck2,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -68,6 +69,7 @@ export default function AppShell({ children }) {
     { id: 'overview', label: 'Ringkasan', icon: LayoutDashboard, to: '/?tab=overview' },
     { id: 'curriculum', label: 'Kurikulum & Materi', icon: BookOpen, to: '/?tab=curriculum' },
     { id: 'quiz', label: 'Latihan & Soal', icon: ClipboardList, to: '/?tab=quiz' },
+    { id: 'exams', label: 'Manajemen Ujian', icon: FileCheck2, to: '/kelola-ujian', isRoute: true },
     { id: 'students', label: 'Data Siswa', icon: Users, to: '/?tab=students' },
     { id: 'results', label: 'Hasil Belajar', icon: BarChart3, to: '/?tab=results' },
   ];
@@ -75,17 +77,25 @@ export default function AppShell({ children }) {
   const studentItems = [
     { id: 'home', label: 'Beranda Belajar', icon: LayoutDashboard, to: '/' },
     { id: 'mapel', label: 'Mata Pelajaran', icon: BookOpen, to: '/?section=mapel' },
+    { id: 'ujian', label: 'Ruang Ujian', icon: FileCheck2, to: '/ujian', isRoute: true },
     { id: 'nilai', label: 'Riwayat Nilai', icon: Award, to: '/?section=nilai' },
   ];
 
   const navItems = isTeacher ? teacherItems : studentItems;
 
   const isItemActive = (item) => {
+    if (item.isRoute) return location.pathname.startsWith(item.to);
     if (!isHome) return false;
     return isTeacher ? activeTab === item.id : activeSection === item.id;
   };
 
-  const handleNavClick = (to, itemId) => {
+  const handleNavClick = (item) => {
+    if (item.isRoute) {
+      navigate(item.to);
+      setMobileOpen(false);
+      return;
+    }
+    const { to, id: itemId } = item;
     if (isTeacher && itemId) {
       const next = new URLSearchParams(isHome ? searchParams : '');
       next.set('tab', itemId);
@@ -184,7 +194,7 @@ export default function AppShell({ children }) {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNavClick(item.to, item.id)}
+                onClick={() => handleNavClick(item)}
                 title={isCompact ? item.label : undefined}
                 className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-150 cursor-pointer ${
                   isCompact ? 'justify-center px-0' : ''
